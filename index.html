@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte Carlo – Volatilidad del Proyecto</title>
+<meta name="description" content="Simulación Monte Carlo del VAN para estimar la volatilidad del proyecto (σ). Politécnico Grancolombiano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --navy:#00194C;--navy2:#103C71;--cyan:#00B0F0;
+  --bg:light-dark(#f3f6fa,#070f22);--card:light-dark(#ffffff,#0d1a36);
+  --ink:light-dark(#0c1730,#e8eef8);--mute:light-dark(#55627a,#9fb0cc);
+  --line:light-dark(#d6dfeb,#22365c);--soft:light-dark(#e8f6fd,#0f2a4a)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,Arial,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding:22px max(5vw,16px) 30px}
+header::after{content:"";position:absolute;right:-90px;top:-60px;width:300px;height:340px;border-radius:50%;border:34px solid var(--cyan);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(18deg);opacity:.9}
+header::before{content:"";position:absolute;right:-40px;top:-80px;width:300px;height:360px;border-radius:50%;border:22px solid var(--navy2);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(18deg)}
+.hwrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.brand img{height:56px;width:auto;display:block}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;font-weight:700;margin-top:22px;text-wrap:balance}
+.sub{opacity:.85;margin-top:6px;font-size:15px;max-width:640px}
+main{max-width:1100px;margin:0 auto;padding:28px max(5vw,16px) 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:780px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+h2{font-size:20px;margin-bottom:8px}
+h3{font-size:16px;margin-bottom:10px}
+.formula{background:var(--soft);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;color:var(--mute);margin-bottom:18px}
+.formula b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;margin-bottom:18px}
+@media(max-width:460px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input{width:100%;font:16px Poppins,Arial,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
+input:focus{border-color:var(--cyan);outline:none}
+input:focus-visible,.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{width:100%;min-height:48px;background:var(--cyan);color:var(--navy);border:0;border-radius:10px;font:700 16px Poppins,Arial,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.result{background:var(--navy);color:#fff;border:0;display:flex;flex-direction:column;justify-content:center}
+.result .k{font-size:14px;opacity:.8}
+.result .big{font-size:clamp(44px,7vw,68px);font-weight:700;line-height:1.05;color:var(--cyan);margin:4px 0 18px;white-space:nowrap}
+.rows{display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px;font-size:15px}
+.row span:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.params{font-size:13px;opacity:.7;margin-top:14px}
+.chartcard{margin-top:22px}
+.fig{position:relative;height:340px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{background:var(--navy);color:#fff;text-align:center;padding:18px 16px;font-size:13px}
+footer span{opacity:.75}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><img src="data:image/png;base64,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" alt="Politécnico Grancolombiano – Institución Universitaria"></div>
+    <h1>Monte Carlo – Volatilidad del Proyecto (σ)</h1>
+    <p class="sub">Simulación del VAN con precio y cantidad aleatorios para estimar la volatilidad que alimenta el modelo binomial de opciones reales.</p>
+  </div>
+</header>
+
+<main>
+  <div class="top">
+    <div class="card">
+      <h2>Datos del proyecto</h2>
+      <div class="formula">Cada año: precio ~ N(P, 10 % P) y cantidad ~ N(Q, 10 % Q).<br>
+        <b>Flujo = (P·Q − Q·CV − CF)·(1 − t) · Volatilidad = σ(VAN) / VAN esperado</b></div>
+      <form id="f">
+        <div class="grid">
+          <div><label for="precio">Precio promedio</label><input id="precio" type="number" step="any" value="100"></div>
+          <div><label for="cantidad">Cantidad promedio</label><input id="cantidad" type="number" step="any" value="1000"></div>
+          <div><label for="inversion">Inversión inicial</label><input id="inversion" type="number" step="any" value="50000"></div>
+          <div><label for="costoVar">Costo variable unitario</label><input id="costoVar" type="number" step="any" value="40"></div>
+          <div><label for="costoFijo">Costo fijo anual</label><input id="costoFijo" type="number" step="any" value="10000"></div>
+          <div><label for="impuesto">Impuesto (0.3 = 30 %)</label><input id="impuesto" type="number" step="any" value="0.3"></div>
+          <div><label for="tasa">Tasa de descuento</label><input id="tasa" type="number" step="any" value="0.10"></div>
+          <div><label for="anos">Años</label><input id="anos" type="number" step="1" value="5"></div>
+          <div><label for="iteraciones">Iteraciones</label><input id="iteraciones" type="number" step="1" value="3000"></div>
+        </div>
+        <button class="btn" type="submit">Simular</button>
+      </form>
+    </div>
+    <div class="card result" id="res"></div>
+  </div>
+
+  <div class="card chartcard">
+    <h3>Distribución del VAN simulado</h3>
+    <div class="fig"><canvas id="grafico"></canvas></div>
+    <p class="note">Histograma de 30 intervalos. Semilla fija (123456): con los mismos datos, la simulación siempre da el mismo resultado.</p>
+  </div>
+</main>
+
+<footer>Politécnico Grancolombiano · <span>Herramienta didáctica de finanzas – Simulación Monte Carlo para opciones reales</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+{
+let seed = 123456;
+function random(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+function normalRandom(mean, std){
+  let u = 0, v = 0;
+  while(u === 0) u = random();
+  while(v === 0) v = random();
+  return mean + std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function calcularVAN(flujos, tasa){
+  let van = 0;
+  for(let i = 0; i < flujos.length; i++) van += flujos[i] / Math.pow(1 + tasa, i);
+  return van;
+}
+const fmt = (x,d=2) => x.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const g = id => parseFloat(document.getElementById(id).value);
+let chart;
+
+function simular(){
+  seed = 123456;
+  const precio=g('precio'), cantidad=g('cantidad'), inversion=g('inversion'), costoVar=g('costoVar'),
+        costoFijo=g('costoFijo'), impuesto=g('impuesto'), tasa=g('tasa'),
+        anos=parseInt(document.getElementById('anos').value), iteraciones=parseInt(document.getElementById('iteraciones').value);
+  const res=document.getElementById('res');
+  if(!(anos>=1 && iteraciones>=10 && iteraciones<=200000) || [precio,cantidad,inversion,costoVar,costoFijo,impuesto,tasa].some(isNaN)){
+    res.innerHTML='<p class="k">Revise los datos: todos los campos deben ser números, años ≥ 1 e iteraciones entre 10 y 200 000.</p>';return;
+  }
+  const vans=[];
+  for(let i=0;i<iteraciones;i++){
+    const flujos=[-inversion];
+    for(let t=1;t<=anos;t++){
+      const p=normalRandom(precio,precio*0.1), q=normalRandom(cantidad,cantidad*0.1);
+      flujos.push((p*q-(q*costoVar+costoFijo))*(1-impuesto));
+    }
+    vans.push(calcularVAN(flujos,tasa));
+  }
+  const n=vans.length, media=vans.reduce((a,b)=>a+b,0)/n;
+  const sigma=Math.sqrt(vans.reduce((a,b)=>a+Math.pow(b-media,2),0)/n);
+  const volatilidad=sigma/media;
+  let min=Infinity,max=-Infinity,neg=0;
+  for(const v of vans){ if(v<min)min=v; if(v>max)max=v; if(v<0)neg++; }
+
+  res.innerHTML=`
+    <p class="k">Volatilidad del proyecto (σ / VAN)</p>
+    <p class="big">${fmt(volatilidad*100)} %</p>
+    <div class="rows">
+      <div class="row"><span>VAN esperado</span><span>${fmt(media)}</span></div>
+      <div class="row"><span>Desviación estándar</span><span>${fmt(sigma)}</span></div>
+      <div class="row"><span>VAN mínimo / máximo</span><span>${fmt(min,0)} / ${fmt(max,0)}</span></div>
+      <div class="row"><span>Probabilidad de VAN &lt; 0</span><span>${fmt(neg/n*100)} %</span></div>
+    </div>
+    <p class="params">${n.toLocaleString('es-CO')} iteraciones · ${anos} años · semilla 123456</p>`;
+
+  const bins=30, step=(max-min)/bins, freq=new Array(bins).fill(0);
+  vans.forEach(v=>{ freq[Math.min(Math.floor((v-min)/step),bins-1)]++; });
+  const labels=freq.map((_,i)=>Math.round(min+i*step).toLocaleString('es-CO'));
+  if(typeof Chart==='undefined') return;
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const tick=dark?'#9fb0cc':'#55627a', grid=dark?'#22365c':'#e3e9f2';
+  if(chart) chart.destroy();
+  chart=new Chart(document.getElementById('grafico'),{
+    type:'bar',
+    data:{labels,datasets:[{label:'Frecuencia',data:freq,
+      backgroundColor:labels.map((_,i)=> (min+(i+1)*step)<=0 ? '#103C71' : '#00B0F0'),
+      borderRadius:3,barPercentage:1,categoryPercentage:.92}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>'VAN desde '+i[0].label}}},
+      scales:{x:{title:{display:true,text:'VAN',color:tick},ticks:{color:tick,maxRotation:0,autoSkip:true,maxTicksLimit:8},grid:{display:false}},
+              y:{title:{display:true,text:'Frecuencia',color:tick},ticks:{color:tick},grid:{color:grid}}}}
+  });
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();simular();});
+simular();
+}
+</script>
+</body>
+</html>
